@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCB Card Service CRM - Hệ thống CRM Hỗ trợ Dịch vụ Thẻ Techcombank</title>
+    <meta name="description" content="Thiết kế và Triển khai Hệ thống CRM Hỗ trợ Dịch vụ Thẻ tại Techcombank">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ==================== LOGIN OVERLAY ==================== -->
+<div class="login-overlay" id="login-overlay">
+    <div class="login-bg-particles"></div>
+    <div class="login-card">
+        <div class="login-header">
+            <div class="login-logo">
+                <span class="logo-red-box">T</span>
+                <span class="logo-text">TCB<span class="logo-highlight">CRM</span></span>
+            </div>
+            <h1 class="login-title">Hệ thống CRM Hỗ trợ Dịch vụ Thẻ</h1>
+            <p class="login-subtitle">Thiết kế và Triển khai tại <strong>Techcombank</strong></p>
+        </div>
+
+        <div class="demo-accounts">
+            <p class="demo-label">Đăng nhập nhanh với tài khoản demo:</p>
+            <div class="demo-btns">
+                <button class="demo-btn" id="demo-customer" data-email="customer@tcb.com" data-pass="123456">
+                    <i data-lucide="user"></i> Khách hàng
+                </button>
+                <button class="demo-btn" id="demo-staff" data-email="staff@tcb.com" data-pass="123456">
+                    <i data-lucide="headphones"></i> Nhân viên CS
+                </button>
+                <button class="demo-btn demo-btn-gold" id="demo-manager" data-email="manager@tcb.com" data-pass="123456">
+                    <i data-lucide="bar-chart-3"></i> Quản lý
+                </button>
+            </div>
+        </div>
+
+        <form id="login-form" class="login-form">
+            <div class="form-field">
+                <label for="login-email">Email đăng nhập</label>
+                <div class="input-with-icon">
+                    <i data-lucide="mail"></i>
+                    <input type="email" id="login-email" placeholder="email@techcombank.com" required autocomplete="email">
+                </div>
+            </div>
+            <div class="form-field">
+                <label for="login-password">Mật khẩu</label>
+                <div class="input-with-icon">
+                    <i data-lucide="lock"></i>
+                    <input type="password" id="login-password" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+                    <button type="button" class="toggle-password-btn" id="toggle-password">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="login-error" class="login-error hidden">
+                <i data-lucide="alert-circle"></i> Email hoặc mật khẩu không đúng.
+            </div>
+            <button type="submit" class="btn btn-primary btn-login" id="login-submit-btn">
+                <i data-lucide="log-in"></i> Đăng nhập hệ thống
+            </button>
+        </form>
+
+        <p class="login-footer-text">Hệ thống Quản lý Yêu cầu Hỗ trợ Thẻ &mdash; Techcombank &copy; 2026</p>
+    </div>
+</div>
+
+<!-- ==================== MAIN APPLICATION ==================== -->
+<div class="app-container hidden" id="main-app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <span class="logo-red-box">T</span>
+                <span class="logo-text">TCB<span class="logo-highlight">CRM</span></span>
+            </div>
+            <button class="sidebar-close-btn" id="sidebar-close-btn"><i data-lucide="x"></i></button>
+        </div>
+
+        <!-- Customer Navigation -->
+        <nav class="sidebar-nav" id="nav-customer" style="display:none">
+            <p class="nav-section-label">Cổng Khách hàng</p>
+            <ul>
+                <li class="nav-item active" data-tab="customer-dashboard">
+                    <a href="#"><i data-lucide="layout-dashboard"></i><span>Tổng quan</span></a>
+                </li>
+                <li class="nav-item" data-tab="customer-new-ticket">
+                    <a href="#"><i data-lucide="plus-circle"></i><span>Tạo yêu cầu mới</span></a>
+                </li>
+                <li class="nav-item" data-tab="customer-my-tickets">
+                    <a href="#"><i data-lucide="ticket"></i><span>Yêu cầu của tôi</span></a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Staff Navigation -->
+        <nav class="sidebar-nav" id="nav-staff" style="display:none">
+            <p class="nav-section-label">Hỗ trợ Dịch vụ Thẻ</p>
+            <ul>
+                <li class="nav-item active" data-tab="staff-dashboard">
+                    <a href="#"><i data-lucide="layout-dashboard"></i><span>Tổng quan</span></a>
+                </li>
+                <li class="nav-item" data-tab="staff-queue">
+                    <a href="#"><i data-lucide="list-checks"></i><span>Hàng đợi Ticket <span class="nav-badge" id="nav-queue-count">0</span></span></a>
+                </li>
+                <li class="nav-item" data-tab="staff-customers">
+                    <a href="#"><i data-lucide="users"></i><span>Hồ sơ Khách hàng</span></a>
+                </li>
+                <li class="nav-item" data-tab="staff-invoices">
+                    <a href="#"><i data-lucide="receipt"></i><span>Hóa đơn Dịch vụ</span></a>
+                </li>
+                <li class="nav-item" data-tab="staff-audit">
+                    <a href="#"><i data-lucide="shield-check"></i><span>Nhật ký Hệ thống</span></a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Manager Navigation -->
+        <nav class="sidebar-nav" id="nav-manager" style="display:none">
+            <p class="nav-section-label">Quản lý Vận hành</p>
+            <ul>
+                <li class="nav-item active" data-tab="manager-dashboard">
+                    <a href="#"><i data-lucide="bar-chart-3"></i><span>Thống kê tổng quát</span></a>
+                </li>
+                <li class="nav-item" data-tab="manager-tickets">
+                    <a href="#"><i data-lucide="ticket"></i><span>Tất cả Tickets</span></a>
+                </li>
+                <li class="nav-item" data-tab="manager-reports">
+                    <a href="#"><i data-lucide="line-chart"></i><span>Báo cáo & Phân tích</span></a>
+                </li>
+                <li class="nav-item" data-tab="manager-audit">
+                    <a href="#"><i data-lucide="shield-check"></i><span>Nhật ký Kiểm toán</span></a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="rm-profile">
+                <div class="avatar" id="sidebar-avatar">CS</div>
+                <div class="rm-info">
+                    <span class="rm-name" id="sidebar-user-name">Người dùng</span>
+                    <span class="rm-role" id="sidebar-user-role">Đang tải...</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle-btn" id="menu-toggle-btn"><i data-lucide="menu"></i></button>
+                <div class="header-brand-tag" id="header-role-badge">Khách hàng</div>
+            </div>
+            <div class="header-right">
+                <div class="notification-container">
+                    <button class="icon-btn" id="notification-btn" title="Thông báo">
+                        <i data-lucide="bell"></i>
+                        <span class="badge" id="notif-badge">0</span>
+                    </button>
+                    <div class="notification-dropdown hidden" id="notification-dropdown">
+                        <div class="notif-header">
+                            <h3>Thông báo</h3>
+                            <button class="mark-read-btn" id="mark-all-read-btn">Đánh dấu đã đọc</button>
+                        </div>
+                        <div class="notif-list" id="notif-list">
+                            <div class="notif-empty">Không có thông báo mới</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="icon-btn" id="theme-toggle-btn" title="Chuyển chế độ Sáng/Tối">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                </button>
+                <div class="user-profile-menu">
+                    <div class="header-avatar-text" id="profile-dropdown-btn">
+                        <span id="header-avatar-initials">?</span>
+                    </div>
+                    <div class="profile-dropdown hidden" id="profile-dropdown">
+                        <div class="profile-header">
+                            <span class="profile-name" id="profile-name">Người dùng</span>
+                            <span class="profile-email" id="profile-email">email@tcb.com</span>
+                        </div>
+                        <ul class="profile-options">
+                            <li class="divider"></li>
+                            <li><a href="#" id="logout-btn"><i data-lucide="log-out"></i>Đăng xuất</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Body -->
+        <main class="content-body">
+
+            <!-- ============================================================ -->
+            <!-- CUSTOMER PORTAL VIEWS -->
+            <!-- ============================================================ -->
+
+            <!-- Customer: Overview Dashboard -->
+            <section id="tab-customer-dashboard" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Xin chào, <span id="cust-greeting-name">Khách hàng</span>!</h1>
+                        <p class="page-subtitle">Theo dõi các yêu cầu hỗ trợ thẻ Techcombank của bạn.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary btn-icon" id="cust-new-ticket-btn">
+                            <i data-lucide="plus"></i><span>Tạo yêu cầu mới</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid stats-grid-3">
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-blue"><i data-lucide="ticket"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Tổng yêu cầu đã gửi</span>
+                            <h3 class="stat-value" id="cust-stat-total">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-red"><i data-lucide="clock"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Đang xử lý</span>
+                            <h3 class="stat-value" id="cust-stat-pending">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-green"><i data-lucide="check-circle"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Đã giải quyết</span>
+                            <h3 class="stat-value" id="cust-stat-resolved">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent tickets quick view -->
+                <div class="card table-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Yêu cầu gần đây</h2>
+                        <a href="#" class="view-all-link text-red link-tab-switch" data-tab-target="customer-my-tickets">Xem tất cả</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="ticket-list-compact" id="cust-dashboard-tickets"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customer: New Ticket -->
+            <section id="tab-customer-new-ticket" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Tạo yêu cầu hỗ trợ mới</h1>
+                        <p class="page-subtitle">Mô tả vấn đề về thẻ của bạn và chúng tôi sẽ hỗ trợ trong thời gian sớm nhất.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <form id="new-ticket-form" class="ticket-form">
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="ticket-issue-type">Loại sự cố <span class="required">*</span></label>
+                                    <select id="ticket-issue-type" required>
+                                        <option value="">-- Chọn loại sự cố --</option>
+                                        <option value="Failed Transaction">Giao dịch thất bại (Failed Transaction)</option>
+                                        <option value="Card Lock/Unlock">Khóa / Mở khóa thẻ (Card Lock/Unlock)</option>
+                                        <option value="Card Replacement">Cấp lại thẻ (Card Replacement)</option>
+                                        <option value="Refund Request">Yêu cầu hoàn tiền (Refund Request)</option>
+                                    </select>
+                                </div>
+                                <div class="form-field" id="field-amount-wrapper">
+                                    <label for="ticket-amount">Số tiền giao dịch lỗi (VND)</label>
+                                    <input type="number" id="ticket-amount" placeholder="Ví dụ: 500000" min="0">
+                                </div>
+                                <div class="form-field full-width">
+                                    <label for="ticket-description">Mô tả chi tiết sự cố <span class="required">*</span></label>
+                                    <textarea id="ticket-description" rows="4" placeholder="Mô tả chi tiết vấn đề bạn gặp phải, thời gian xảy ra, địa điểm ATM hoặc website giao dịch..." required></textarea>
+                                </div>
+                                <div class="form-field full-width">
+                                    <label>Tải lên ảnh minh chứng (tùy chọn)</label>
+                                    <div class="upload-zone" id="upload-zone">
+                                        <i data-lucide="image-plus"></i>
+                                        <p>Kéo thả ảnh vào đây hoặc <span class="text-red">nhấn để chọn file</span></p>
+                                        <p class="upload-hint">Chấp nhận: JPG, PNG, PDF (Tối đa 5MB)</p>
+                                        <input type="file" id="ticket-evidence" accept=".jpg,.jpeg,.png,.pdf" style="display:none">
+                                        <div class="upload-preview hidden" id="upload-preview">
+                                            <i data-lucide="file-check"></i>
+                                            <span id="upload-filename">file.jpg</span>
+                                            <button type="button" class="remove-file-btn" id="remove-file-btn"><i data-lucide="x"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sla-info-box">
+                                <i data-lucide="clock"></i>
+                                <div>
+                                    <strong>SLA Cam kết:</strong>
+                                    <span id="sla-promise-text">Chọn loại sự cố để xem thời hạn xử lý.</span>
+                                </div>
+                            </div>
+
+                            <div class="form-actions-right">
+                                <button type="button" class="btn btn-secondary" id="cancel-new-ticket-btn">Hủy bỏ</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i data-lucide="send"></i> Gửi yêu cầu hỗ trợ
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Customer: My Tickets -->
+            <section id="tab-customer-my-tickets" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Yêu cầu hỗ trợ của tôi</h1>
+                        <p class="page-subtitle">Theo dõi trạng thái và lịch sử các yêu cầu bạn đã gửi.</p>
+                    </div>
+                </div>
+                <div id="my-tickets-list" class="ticket-cards-grid"></div>
+            </section>
+
+
+            <!-- ============================================================ -->
+            <!-- CS STAFF DASHBOARD VIEWS -->
+            <!-- ============================================================ -->
+
+            <!-- Staff: Overview -->
+            <section id="tab-staff-dashboard" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Bảng điều khiển Nhân viên CS</h1>
+                        <p class="page-subtitle" id="staff-greeting-subtitle">Xin chào, đây là tình hình xử lý yêu cầu hôm nay.</p>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-red"><i data-lucide="list-todo"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Ticket Mới cần xử lý</span>
+                            <h3 class="stat-value" id="staff-stat-new">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-blue"><i data-lucide="loader"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Đang xử lý</span>
+                            <h3 class="stat-value" id="staff-stat-inprogress">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-gold"><i data-lucide="alert-circle"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Sắp vi phạm SLA</span>
+                            <h3 class="stat-value" id="staff-stat-sla-risk">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-green"><i data-lucide="check-circle-2"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Đã giải quyết hôm nay</span>
+                            <h3 class="stat-value" id="staff-stat-resolved-today">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card table-card">
+                    <div class="card-header">
+                        <h2 class="card-title">⚡ Ticket ưu tiên cần xử lý ngay</h2>
+                        <a href="#" class="view-all-link text-red link-tab-switch" data-tab-target="staff-queue">Xem tất cả hàng đợi</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="ticket-queue-list" id="staff-urgent-tickets"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Staff: Ticket Queue -->
+            <section id="tab-staff-queue" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Hàng đợi Ticket</h1>
+                        <p class="page-subtitle">Danh sách tất cả yêu cầu hỗ trợ cần xử lý.</p>
+                    </div>
+                    <div class="header-actions">
+                        <select class="select-sm" id="queue-status-filter">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="New">Mới</option>
+                            <option value="In Progress">Đang xử lý</option>
+                            <option value="Pending Approval">Chờ duyệt</option>
+                            <option value="Resolved">Đã giải quyết</option>
+                            <option value="Cancelled">Đã hủy</option>
+                            <option value="Invalid">Không hợp lệ</option>
+                        </select>
+                        <select class="select-sm" id="queue-segment-filter">
+                            <option value="all">Tất cả phân khúc</option>
+                            <option value="Priority">Priority</option>
+                            <option value="Standard">Standard</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="staff-queue-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã Ticket</th>
+                                        <th>Khách hàng</th>
+                                        <th>Phân khúc</th>
+                                        <th>Loại sự cố</th>
+                                        <th>SLA còn lại</th>
+                                        <th>Trạng thái</th>
+                                        <th class="text-right">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staff-queue-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Staff: Customer Profiles -->
+            <section id="tab-staff-customers" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Hồ sơ Khách hàng</h1>
+                        <p class="page-subtitle">Tra cứu thông tin và lịch sử hỗ trợ khách hàng.</p>
+                    </div>
+                </div>
+                <div class="card filter-card">
+                    <div class="filter-grid">
+                        <div class="filter-group">
+                            <label>Phân khúc</label>
+                            <select id="cust-filter-segment">
+                                <option value="all">Tất cả</option>
+                                <option value="Priority">Priority</option>
+                                <option value="Standard">Standard</option>
+                            </select>
+                        </div>
+                        <div class="filter-group filter-search-inline">
+                            <label>Tìm kiếm</label>
+                            <div class="input-with-icon">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="cust-filter-search" placeholder="Tên hoặc CIF...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card table-card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="staff-customers-table">
+                                <thead>
+                                    <tr>
+                                        <th>CIF</th>
+                                        <th>Khách hàng</th>
+                                        <th>Phân khúc</th>
+                                        <th>SĐT</th>
+                                        <th>Email</th>
+                                        <th>Tổng tickets</th>
+                                        <th class="text-right">Chi tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staff-customers-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Staff: Invoices -->
+            <section id="tab-staff-invoices" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Hóa đơn Dịch vụ</h1>
+                        <p class="page-subtitle">Danh sách hóa đơn phí dịch vụ đã lập cho khách hàng.</p>
+                    </div>
+                </div>
+                <div class="card table-card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="invoices-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã HĐ</th>
+                                        <th>Ticket liên quan</th>
+                                        <th>Khách hàng</th>
+                                        <th>Nội dung phí</th>
+                                        <th>Số tiền</th>
+                                        <th>Ngày lập</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoices-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Staff: Audit Log -->
+            <section id="tab-staff-audit" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Nhật ký Hệ thống</h1>
+                        <p class="page-subtitle">Ghi lại toàn bộ hoạt động trong hệ thống CRM.</p>
+                    </div>
+                </div>
+                <div class="card table-card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="staff-audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Thời gian</th>
+                                        <th>Người dùng</th>
+                                        <th>Vai trò</th>
+                                        <th>Hành động</th>
+                                        <th>Ticket ID</th>
+                                        <th>Chi tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staff-audit-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ============================================================ -->
+            <!-- MANAGER DASHBOARD VIEWS -->
+            <!-- ============================================================ -->
+
+            <!-- Manager: Overview -->
+            <section id="tab-manager-dashboard" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Tổng quan vận hành</h1>
+                        <p class="page-subtitle">Thống kê hiệu suất hỗ trợ dịch vụ thẻ Techcombank.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-blue"><i data-lucide="ticket"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Tổng Ticket</span>
+                            <h3 class="stat-value" id="mgr-stat-total">0</h3>
+                            <span class="stat-trend trend-up"><i data-lucide="trending-up"></i> tháng này</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-green"><i data-lucide="target"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Tỷ lệ đạt SLA</span>
+                            <h3 class="stat-value" id="mgr-stat-sla">0%</h3>
+                            <span class="stat-trend trend-up"><i data-lucide="trending-up"></i> +2.3% so với tháng trước</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-gold"><i data-lucide="timer"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Thời gian xử lý TB</span>
+                            <h3 class="stat-value" id="mgr-stat-avg-time">0 giờ</h3>
+                            <span class="stat-trend trend-neutral"><i data-lucide="minus"></i> Ổn định</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-container stat-purple"><i data-lucide="star"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Điểm hài lòng (CSAT)</span>
+                            <h3 class="stat-value" id="mgr-stat-csat">0/5</h3>
+                            <span class="stat-trend trend-up"><i data-lucide="trending-up"></i> Xuất sắc</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row 1 -->
+                <div class="dashboard-grid">
+                    <div class="card chart-card">
+                        <div class="card-header"><h2 class="card-title">Xu hướng Ticket theo ngày</h2></div>
+                        <div class="card-body chart-container-wrapper"><canvas id="ticketTrendChart"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h2 class="card-title">Phân loại sự cố</h2></div>
+                        <div class="card-body doughnut-chart-container"><canvas id="issueTypeChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Staff Performance -->
+                <div class="card table-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Hiệu suất Nhân viên CS</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="staff-performance-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nhân viên</th>
+                                        <th>Tickets xử lý</th>
+                                        <th>Đã giải quyết</th>
+                                        <th>Tỷ lệ SLA</th>
+                                        <th>Điểm CSAT TB</th>
+                                        <th>Xếp hạng</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staff-performance-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Manager: All Tickets -->
+            <section id="tab-manager-tickets" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Tất cả Tickets</h1>
+                        <p class="page-subtitle">Giám sát toàn bộ yêu cầu hỗ trợ trong hệ thống.</p>
+                    </div>
+                    <div class="header-actions">
+                        <select class="select-sm" id="mgr-ticket-status-filter">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="New">Mới</option>
+                            <option value="In Progress">Đang xử lý</option>
+                            <option value="Pending Approval">Chờ duyệt</option>
+                            <option value="Resolved">Đã giải quyết</option>
+                            <option value="Cancelled">Đã hủy</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card table-card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="mgr-tickets-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã Ticket</th>
+                                        <th>Khách hàng</th>
+                                        <th>Phân khúc</th>
+                                        <th>Loại sự cố</th>
+                                        <th>Ngày tạo</th>
+                                        <th>SLA</th>
+                                        <th>Trạng thái</th>
+                                        <th>Đánh giá</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mgr-tickets-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Manager: Reports -->
+            <section id="tab-manager-reports" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Báo cáo & Phân tích</h1>
+                        <p class="page-subtitle">Phân tích hiệu suất vận hành và chỉ số chất lượng dịch vụ thẻ.</p>
+                    </div>
+                </div>
+                <div class="analytics-grid">
+                    <div class="card chart-card">
+                        <div class="card-header"><h2 class="card-title">Tỷ lệ đạt SLA theo phân khúc khách hàng</h2></div>
+                        <div class="card-body chart-container-wrapper"><canvas id="slaBySegmentChart"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h2 class="card-title">Trạng thái xử lý Ticket</h2></div>
+                        <div class="card-body doughnut-chart-container"><canvas id="ticketStatusChart"></canvas></div>
+                    </div>
+                    <div class="card chart-card full-width-card">
+                        <div class="card-header"><h2 class="card-title">Điểm hài lòng khách hàng (CSAT) theo tuần</h2></div>
+                        <div class="card-body chart-container-wrapper-large"><canvas id="csatTrendChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Manager: Audit Log -->
+            <section id="tab-manager-audit" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Nhật ký Kiểm toán</h1>
+                        <p class="page-subtitle">Giám sát toàn bộ hoạt động hệ thống CRM để đảm bảo tính minh bạch.</p>
+                    </div>
+                    <div class="header-actions">
+                        <select class="select-sm" id="audit-role-filter">
+                            <option value="all">Tất cả vai trò</option>
+                            <option value="Customer">Khách hàng</option>
+                            <option value="Staff">Nhân viên CS</option>
+                            <option value="Manager">Quản lý</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card table-card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table" id="mgr-audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Thời gian</th>
+                                        <th>Người dùng</th>
+                                        <th>Vai trò</th>
+                                        <th>Hành động</th>
+                                        <th>Ticket ID</th>
+                                        <th>Chi tiết</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mgr-audit-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+
+<!-- ==================== SLIDE-OVER: TICKET DETAIL ==================== -->
+<div class="slideover-backdrop hidden" id="ticket-slideover-backdrop">
+    <div class="slideover-container" id="ticket-slideover">
+        <div class="slideover-header">
+            <div class="slideover-title-group">
+                <h2 id="so-ticket-id">TCB-2025-08741</h2>
+                <div class="flex-align-center" style="gap:8px;flex-wrap:wrap">
+                    <span class="badge" id="so-ticket-status-badge">Đang xử lý</span>
+                    <span class="badge badge-segment" id="so-ticket-segment">Priority</span>
+                    <span class="so-cif-label">KH: <strong id="so-ticket-customer">Nguyễn Văn A</strong></span>
+                </div>
+            </div>
+            <button class="icon-btn close-btn" id="close-ticket-slideover-btn"><i data-lucide="x"></i></button>
+        </div>
+        <div class="slideover-body">
+            <!-- Tabs -->
+            <div class="slideover-tabs">
+                <button class="so-tab-btn active" data-so-tab="ticket-info">Thông tin</button>
+                <button class="so-tab-btn" data-so-tab="ticket-chatter">Ghi chú nội bộ</button>
+                <button class="so-tab-btn" data-so-tab="ticket-invoice">Hóa đơn</button>
+            </div>
+
+            <!-- Tab: Ticket Info -->
+            <div class="so-tab-content active" id="so-tab-ticket-info">
+                <div class="ticket-detail-grid">
+                    <div class="info-group">
+                        <span class="info-label">Loại sự cố</span>
+                        <span class="info-value" id="so-issue-type">-</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Số tiền liên quan</span>
+                        <span class="info-value text-red" id="so-amount">-</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Ngày tạo</span>
+                        <span class="info-value" id="so-created-at">-</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">SLA Deadline</span>
+                        <span class="info-value" id="so-sla-deadline">-</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Thời gian còn lại</span>
+                        <span class="sla-timer-badge" id="so-sla-countdown">--:--:--</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Phòng ban xử lý</span>
+                        <span class="info-value" id="so-dept">-</span>
+                    </div>
+                    <div class="info-group full-width">
+                        <span class="info-label">Mô tả sự cố</span>
+                        <span class="info-value" id="so-description">-</span>
+                    </div>
+                    <div class="info-group full-width" id="so-evidence-wrapper">
+                        <span class="info-label">Minh chứng</span>
+                        <span class="info-value evidence-link" id="so-evidence">Chưa đính kèm</span>
+                    </div>
+                </div>
+
+                <!-- Staff-only actions -->
+                <div class="staff-actions-box" id="staff-ticket-actions" style="display:none">
+                    <h3 class="inner-section-title">Hành động xử lý</h3>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="update-status-select">Cập nhật trạng thái</label>
+                            <select id="update-status-select">
+                                <option value="New">Mới (New)</option>
+                                <option value="In Progress">Đang xử lý (In Progress)</option>
+                                <option value="Pending Approval">Chờ duyệt (Pending Approval)</option>
+                                <option value="Resolved">Đã giải quyết (Resolved)</option>
+                                <option value="Cancelled">Đã hủy (Cancelled)</option>
+                                <option value="Invalid">Không hợp lệ (Invalid)</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="assign-dept-select">Chuyển tiếp phòng ban</label>
+                            <select id="assign-dept-select">
+                                <option value="Card Service Department">Card Service Department</option>
+                                <option value="Transaction Investigation Team">Transaction Investigation Team</option>
+                                <option value="IT Operations">IT Operations</option>
+                                <option value="None">Không chuyển tiếp</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-icon" id="save-ticket-status-btn">
+                        <i data-lucide="save"></i> Lưu thay đổi
+                    </button>
+                </div>
+
+                <!-- Feedback display (customer view) -->
+                <div class="feedback-display" id="so-feedback-section" style="display:none">
+                    <h3 class="inner-section-title">Đánh giá của bạn</h3>
+                    <div id="so-feedback-content"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Chatter -->
+            <div class="so-tab-content" id="so-tab-ticket-chatter">
+                <div class="chatter-container" id="chatter-messages"></div>
+                <form class="chatter-form" id="chatter-form">
+                    <textarea id="chatter-input" rows="2" placeholder="Nhập ghi chú nội bộ hoặc bình luận..."></textarea>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i data-lucide="send"></i> Gửi
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tab: Invoice -->
+            <div class="so-tab-content" id="so-tab-ticket-invoice">
+                <div id="invoice-display-area"></div>
+
+                <!-- Create Invoice (Staff only) -->
+                <div id="create-invoice-area" style="display:none">
+                    <h3 class="inner-section-title">Lập hóa đơn dịch vụ mới</h3>
+                    <form id="invoice-form" class="invoice-form">
+                        <div class="form-field">
+                            <label for="invoice-fee-type">Loại phí dịch vụ <span class="required">*</span></label>
+                            <select id="invoice-fee-type">
+                                <option value="Phí tra soát giao dịch">Phí tra soát giao dịch</option>
+                                <option value="Phí cấp lại thẻ vật lý">Phí cấp lại thẻ vật lý (110,000 VND)</option>
+                                <option value="Phí mở khóa thẻ khẩn cấp">Phí mở khóa thẻ khẩn cấp</option>
+                                <option value="Phí xử lý hoàn tiền">Phí xử lý hoàn tiền</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="invoice-amount">Số tiền (VND) <span class="required">*</span></label>
+                            <input type="number" id="invoice-amount" value="110000" min="0" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-icon">
+                            <i data-lucide="receipt"></i> Lập hóa đơn
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="slideover-footer" id="ticket-so-footer">
+            <!-- Customer: Cancel button (only for New tickets) -->
+            <button class="btn btn-ghost text-red hidden" id="so-cancel-ticket-btn">
+                <i data-lucide="x-circle"></i> Hủy yêu cầu này
+            </button>
+            <!-- Customer: Feedback button (only for Resolved tickets without feedback) -->
+            <button class="btn btn-primary hidden" id="so-feedback-btn">
+                <i data-lucide="star"></i> Gửi đánh giá
+            </button>
+            <!-- Customer: Pay Invoice button (only when unpaid invoice exists) -->
+            <button class="btn btn-secondary hidden" id="so-pay-invoice-btn">
+                <i data-lucide="credit-card"></i> Thanh toán hóa đơn
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================== MODAL: FEEDBACK RATING ==================== -->
+<div class="modal-backdrop hidden" id="feedback-modal-backdrop">
+    <div class="modal-box modal-sm">
+        <div class="modal-header">
+            <h2>Gửi đánh giá dịch vụ</h2>
+            <button class="icon-btn close-btn" id="close-feedback-modal"><i data-lucide="x"></i></button>
+        </div>
+        <form id="feedback-form">
+            <div class="modal-body">
+                <p class="modal-subtitle">Ticket: <strong id="feedback-ticket-id">-</strong></p>
+                <div class="rating-section">
+                    <label>Mức độ hài lòng của bạn:</label>
+                    <div class="star-rating" id="star-rating">
+                        <span class="star" data-val="1">★</span>
+                        <span class="star" data-val="2">★</span>
+                        <span class="star" data-val="3">★</span>
+                        <span class="star" data-val="4">★</span>
+                        <span class="star" data-val="5">★</span>
+                    </div>
+                    <input type="hidden" id="rating-value" value="0">
+                    <p class="rating-label" id="rating-label-text">Chọn số sao đánh giá</p>
+                </div>
+                <div class="form-field">
+                    <label for="feedback-comment">Bình luận (tùy chọn)</label>
+                    <textarea id="feedback-comment" rows="3" placeholder="Chia sẻ cảm nhận của bạn về trải nghiệm dịch vụ..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" id="cancel-feedback-btn">Bỏ qua</button>
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="send"></i> Gửi đánh giá
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- ==================== MODAL: SUCCESS TOAST ==================== -->
+<div class="toast-container" id="toast-container"></div>
+
+
+<!-- Scripts -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="js/data.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
